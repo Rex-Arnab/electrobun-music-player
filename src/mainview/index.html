@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pulse</title>
+  </head>
+  <body class="bg-[#0a0e1a] text-slate-200 overflow-hidden select-none">
+    <div id="app" class="h-screen flex flex-col">
+
+      <!-- Top bar -->
+      <header class="flex items-center h-10 px-4 bg-[#0d1220] border-b border-slate-800/60 shrink-0 electrobun-webkit-app-region-drag">
+        <span class="text-sm font-semibold tracking-wide text-blue-400 electrobun-webkit-app-region-no-drag">Pulse</span>
+        <div class="flex-1"></div>
+        <div class="electrobun-webkit-app-region-no-drag">
+          <input id="search-input" type="text" placeholder="Search tracks..."
+            class="w-56 h-7 px-3 text-xs bg-slate-800/60 border border-slate-700/50 rounded-md text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30" />
+        </div>
+      </header>
+
+      <!-- Main content area -->
+      <div class="flex flex-1 min-h-0">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-56 bg-[#0d1220] border-r border-slate-800/60 flex flex-col shrink-0">
+          <div class="p-3 border-b border-slate-800/40">
+            <button id="add-folder-btn" class="w-full h-8 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-colors flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Add Folder
+            </button>
+          </div>
+          <div class="p-2">
+            <button id="show-all-btn" class="w-full text-left px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800/50 rounded-md transition-colors font-medium">
+              All Tracks
+            </button>
+          </div>
+          <div id="folder-list" class="flex-1 overflow-y-auto px-2 space-y-0.5">
+            <!-- folders rendered here -->
+          </div>
+          <div id="scan-status" class="hidden p-3 border-t border-slate-800/40">
+            <div class="text-xs text-slate-400 mb-1" id="scan-text">Scanning...</div>
+            <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+              <div id="scan-bar" class="h-full bg-blue-500 rounded-full scan-progress-bar" style="width:0%"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Track list -->
+        <main class="flex-1 flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-slate-800/40 flex items-center gap-3 shrink-0">
+            <h2 id="track-list-title" class="text-sm font-semibold text-slate-300">All Tracks</h2>
+            <span id="track-count" class="text-xs text-slate-500">0 tracks</span>
+            <div class="flex-1"></div>
+            <button id="queue-toggle" class="text-xs px-2.5 py-1 text-slate-400 hover:text-slate-200 border border-slate-700/50 rounded-md hover:bg-slate-800/50 transition-colors">
+              Queue
+            </button>
+          </div>
+          <!-- Track list header -->
+          <div class="grid grid-cols-[1fr_1fr_1fr_80px] gap-2 px-4 py-1.5 text-[10px] uppercase tracking-wider text-slate-500 font-medium border-b border-slate-800/30 shrink-0">
+            <span>Title</span>
+            <span>Artist</span>
+            <span>Album</span>
+            <span class="text-right">Duration</span>
+          </div>
+          <div id="track-list" class="flex-1 overflow-y-auto">
+            <!-- tracks rendered here -->
+          </div>
+        </main>
+
+        <!-- Queue panel (toggleable) -->
+        <aside id="queue-panel" class="hidden w-64 bg-[#0d1220] border-l border-slate-800/60 flex-col shrink-0">
+          <div class="px-3 py-2.5 border-b border-slate-800/40 flex items-center gap-2">
+            <h3 class="text-sm font-semibold text-slate-300">Queue</h3>
+            <span id="queue-count" class="text-xs text-slate-500">0</span>
+            <div class="flex-1"></div>
+            <button id="clear-queue-btn" class="text-[10px] text-slate-500 hover:text-red-400 transition-colors">Clear</button>
+          </div>
+          <div id="queue-list" class="flex-1 overflow-y-auto">
+            <!-- queue items rendered here -->
+          </div>
+        </aside>
+      </div>
+
+      <!-- Player bar (full mode) -->
+      <footer id="player-bar" class="h-20 bg-[#0d1220] border-t border-slate-800/60 flex items-center px-4 gap-4 shrink-0">
+
+        <!-- Current track info -->
+        <div class="flex items-center gap-3 w-56 min-w-0 shrink-0">
+          <div id="player-art" class="w-12 h-12 rounded-md bg-slate-800 art-placeholder flex-shrink-0 overflow-hidden">
+            <svg class="w-5 h-5 text-slate-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div id="player-title" class="text-sm font-medium text-slate-200 truncate">No track selected</div>
+            <div id="player-artist" class="text-xs text-slate-400 truncate"></div>
+          </div>
+        </div>
+
+        <!-- Playback controls + progress -->
+        <div class="flex-1 flex flex-col items-center gap-1 max-w-xl">
+          <div class="flex items-center gap-3">
+            <button id="shuffle-btn" class="w-7 h-7 flex items-center justify-center text-slate-500 hover:text-slate-200 transition-colors rounded">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+            </button>
+            <button id="prev-btn" class="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="play-btn" class="w-10 h-10 flex items-center justify-center bg-white text-black rounded-full hover:scale-105 transition-transform">
+              <svg id="play-icon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pause-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button id="next-btn" class="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+            <button id="repeat-btn" class="w-7 h-7 flex items-center justify-center text-slate-500 hover:text-slate-200 transition-colors rounded">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+            </button>
+          </div>
+          <div class="w-full flex items-center gap-2">
+            <span id="time-current" class="text-[10px] text-slate-500 w-10 text-right tabular-nums">0:00</span>
+            <input id="progress-bar" type="range" min="0" max="100" value="0" step="0.1" class="flex-1 h-1" />
+            <span id="time-total" class="text-[10px] text-slate-500 w-10 tabular-nums">0:00</span>
+          </div>
+        </div>
+
+        <!-- Volume + mini player toggle -->
+        <div class="flex items-center gap-2 w-40 justify-end shrink-0">
+          <button id="mini-player-btn" class="text-slate-500 hover:text-slate-200 transition-colors" title="Mini Player">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          </button>
+          <button id="volume-icon-btn" class="text-slate-400 hover:text-slate-200 transition-colors">
+            <svg id="vol-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            <svg id="vol-mute-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+          <input id="volume-slider" type="range" min="0" max="100" value="80" class="w-20 volume-slider" />
+        </div>
+      </footer>
+
+      <!-- Mini player (hidden by default) -->
+      <div id="mini-player" class="hidden h-full flex-col bg-[#0a0e1a]">
+        <div class="flex items-center h-8 px-3 electrobun-webkit-app-region-drag shrink-0">
+          <span class="text-[10px] font-semibold text-blue-400 electrobun-webkit-app-region-no-drag">Pulse</span>
+          <div class="flex-1"></div>
+          <button id="mini-expand-btn" class="electrobun-webkit-app-region-no-drag text-slate-500 hover:text-slate-200 transition-colors" title="Expand">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center gap-3 px-3 flex-1 min-h-0">
+          <div id="mini-art" class="w-14 h-14 rounded-lg bg-slate-800 art-placeholder flex-shrink-0 overflow-hidden">
+            <svg class="w-5 h-5 text-slate-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div id="mini-title" class="text-xs font-medium text-slate-200 truncate">No track</div>
+            <div id="mini-artist" class="text-[10px] text-slate-500 truncate"></div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <button id="mini-prev-btn" class="text-slate-400 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button id="mini-play-btn" class="w-7 h-7 flex items-center justify-center bg-white text-black rounded-full hover:scale-105 transition-transform">
+                <svg id="mini-play-icon" class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="mini-pause-icon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button id="mini-next-btn" class="text-slate-400 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="px-3 pb-2 shrink-0">
+          <input id="mini-progress" type="range" min="0" max="100" value="0" step="0.1" class="w-full h-1" />
+        </div>
+      </div>
+
+    </div>
+
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

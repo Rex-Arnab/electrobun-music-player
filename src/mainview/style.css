@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+::-webkit-scrollbar-thumb {
+	background: #334155;
+	border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: #475569;
+}
+
+/* Progress bar / range inputs */
+input[type="range"] {
+	-webkit-appearance: none;
+	appearance: none;
+	background: transparent;
+	cursor: pointer;
+	height: 6px;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 2px;
+	background: #334155;
+}
+input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #3b82f6;
+	margin-top: -4px;
+	opacity: 1;
+}
+
+/* Volume slider */
+.volume-slider::-webkit-slider-runnable-track {
+	height: 3px;
+}
+.volume-slider::-webkit-slider-thumb {
+	width: 10px;
+	height: 10px;
+	margin-top: -3.5px;
+}
+
+/* Album art placeholder */
+.art-placeholder {
+	background: linear-gradient(135deg, #1e293b, #0f172a);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #475569;
+}
+
+/* Track row hover */
+.track-row {
+	transition: background-color 0.1s;
+}
+.track-row:hover {
+	background-color: #1e293b;
+}
+.track-row.active {
+	background-color: #172554;
+}
+
+/* Scan progress bar */
+.scan-progress-bar {
+	transition: width 0.3s ease;
+}
+
+/* Drag region for titlebar */
+.drag-region {
+	-webkit-app-region: drag;
+}
+.no-drag {
+	-webkit-app-region: no-drag;
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+	from { opacity: 0; transform: translateY(4px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+	animation: fadeIn 0.2s ease-out;
+}
+
+/* Spin animation for loading */
+@keyframes spin {
+	to { transform: rotate(360deg); }
+}
+.animate-spin {
+	animation: spin 1s linear infinite;
+}
